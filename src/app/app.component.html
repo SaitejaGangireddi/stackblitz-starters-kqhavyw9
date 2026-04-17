@@ -1,0 +1,134 @@
+<div class="app-container">
+  <div *ngIf="!showDesigner" class="launcher-overlay">
+    <button class="btn-main" (click)="openDesigner()">Open Designer</button>
+  </div>
+
+  <div *ngIf="showDesigner" class="designer-screen">
+    <header class="citi-header">
+      <div class="logo-area">
+        <span class="main-title">S<sup>2</sup> PV Report View Designer</span>
+        <span class="sub-title">Global P&L Management - SIT</span>
+      </div>
+      <div class="user-area">
+        Welcome User | Logout <span class="citi-txt">citi</span>
+      </div>
+    </header>
+
+    <nav class="toolbar">
+      <div class="tool-item">
+        Category:
+        <select [(ngModel)]="selectedCategory">
+          <option value="">--Select--</option>
+          <option value="PV Reports">PV Reports</option>
+        </select>
+      </div>
+      <div class="tool-item">
+        Report:
+        <select [(ngModel)]="selectedReport">
+          <option value="">--Select--</option>
+          <option value="Liquidity Metrics">Liquidity Metrics</option>
+        </select>
+      </div>
+      <div class="tool-item">
+        View:
+        <select>
+          <option>{{ templateName }}</option>
+        </select>
+        <button class="btn-create" (click)="togglePopup(true)">
+          📄 Create New
+        </button>
+      </div>
+    </nav>
+
+    <div class="workspace">
+      <div *ngIf="isSelectionValid()" class="tables-grid">
+        <div class="card">
+          <div class="card-head">Available Columns (Key)</div>
+          <div class="scroll-box">
+            <table class="data-table">
+              <tr
+                *ngFor="let item of keyColumns"
+                (dblclick)="addToPreview(item)"
+              >
+                <td class="code-cell">{{ item.short }}</td>
+                <td>{{ item.header }}</td>
+              </tr>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">System Data</div>
+          <div class="scroll-box">
+            <table class="data-table">
+              <tr
+                *ngFor="let item of systemColumns"
+                (dblclick)="addToPreview(item)"
+              >
+                <td class="code-cell">{{ item.short }}</td>
+                <td>{{ item.header }}</td>
+              </tr>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="!isSelectionValid()" class="placeholder">
+        Please select Category and Report to activate the Designer.
+      </div>
+
+      <div *ngIf="isSelectionValid()" class="preview-container">
+        <div class="preview-head">
+          Preview <span class="calc-link">+ Add Calculated Column</span>
+        </div>
+        <div class="horizontal-scroll">
+          <table class="preview-grid">
+            <thead>
+              <tr>
+                <th *ngFor="let p of previewColumns">{{ p.header }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="id-row">
+                <td *ngFor="let p of previewColumns">{{ p.short }}</td>
+              </tr>
+              <tr class="peach-row">
+                <td *ngFor="let p of previewColumns"></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <footer *ngIf="isSelectionValid()" class="action-footer">
+        <button class="footer-btn" (click)="togglePopup(true)">
+          💾 Save View As...
+        </button>
+        <button class="footer-btn">❌ Delete view</button>
+        <button class="footer-btn" (click)="reset()">🔄 Reset</button>
+      </footer>
+    </div>
+  </div>
+
+  <div *ngIf="showSavePopup" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        Save View <span class="close-icon" (click)="togglePopup(false)">×</span>
+      </div>
+      <div class="modal-body">
+        <p>Type-in or Select the Template Name to save.</p>
+        <div class="input-group">
+          <label>Name:</label>
+          <input type="text" [(ngModel)]="templateName" />
+        </div>
+        <div class="check-group">
+          <input type="checkbox" /> Share this Template with other users
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-save" (click)="togglePopup(false)">Save</button>
+        <button class="btn-cancel" (click)="togglePopup(false)">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
